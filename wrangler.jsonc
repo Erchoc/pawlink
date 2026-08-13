@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pawlink",
+  "compatibility_date": "2026-02-10",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "pawlink.longye.site",
+      "custom_domain": true
+    }
+  ]
+}

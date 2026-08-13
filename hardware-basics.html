@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>硬件术语入门 · 写给第一次碰物联网的人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEDEF;
+  --surface:#F7F8F9;
+  --ink:#16181C;
+  --ink-soft:#4A505A;
+  --ink-faint:#858C97;
+  --mask:#5B2E8C;
+  --mask-deep:#3D1D61;
+  --pad:#B8862B;
+  --trace:#1F7A8C;
+  --warn:#A8342A;
+  --line:#D3D6DB;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--cjk);
+  font-size:16px;
+  line-height:1.85;
+  letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 100px}
+
+/* ---------- hero ---------- */
+.hero{
+  margin:0 -20px 44px;
+  padding:56px 20px 40px;
+  background:var(--mask-deep);
+  background-image:
+    linear-gradient(180deg,var(--mask) 0%,var(--mask-deep) 100%);
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(90deg,rgba(184,134,43,.16) 1px,transparent 1px),
+    linear-gradient(180deg,rgba(184,134,43,.16) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 82% 8%,#000 0%,transparent 62%);
+  -webkit-mask-image:radial-gradient(circle at 82% 8%,#000 0%,transparent 62%);
+  pointer-events:none;
+}
+.hero > *{position:relative;z-index:1}
+.eyebrow{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--pad);margin:0 0 18px;
+}
+h1{
+  font-size:clamp(28px,7.4vw,42px);
+  line-height:1.28;font-weight:700;margin:0 0 20px;letter-spacing:-.01em;
+}
+.hero p{margin:0;color:rgba(255,255,255,.82);font-size:15.5px;max-width:46ch}
+.hero .meta{
+  margin-top:26px;padding-top:18px;
+  border-top:1px solid rgba(184,134,43,.35);
+  font-family:var(--mono);font-size:12px;
+  color:rgba(255,255,255,.6);letter-spacing:.04em;
+}
+
+/* ---------- nav chips ---------- */
+nav{
+  position:sticky;top:0;z-index:20;
+  margin:0 -20px 40px;padding:11px 20px;
+  background:rgba(236,237,239,.93);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;white-space:nowrap;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav a{
+  display:inline-block;margin-right:7px;padding:5px 11px;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  color:var(--ink-soft);text-decoration:none;
+  border:1px solid var(--line);border-radius:2px;background:var(--surface);
+}
+nav a:hover,nav a:focus-visible{color:#fff;background:var(--mask);border-color:var(--mask)}
+
+/* ---------- sections ---------- */
+section{margin-bottom:56px;scroll-margin-top:66px}
+.shead{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.desig{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  color:#fff;background:var(--mask);
+  padding:3px 8px;border-radius:2px;letter-spacing:.06em;flex-shrink:0;
+}
+h2{font-size:22px;font-weight:700;margin:0;letter-spacing:-.005em}
+.sdek{
+  color:var(--ink-soft);font-size:14.5px;margin:0 0 26px;
+  padding-bottom:20px;border-bottom:1px solid var(--line);
+}
+
+/* ---------- term ---------- */
+.term{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:3px solid var(--pad);
+  border-radius:3px;
+  padding:20px 20px 18px;
+  margin-bottom:16px;
+}
+.tname{font-size:17px;font-weight:700;margin:0 0 3px}
+.ten{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;
+  color:var(--ink-faint);letter-spacing:.08em;margin:0 0 12px;
+}
+.term p{margin:0 0 12px;font-size:15px}
+.term p:last-child{margin-bottom:0}
+
+.analogy{
+  background:#fff;
+  border:1px dashed var(--trace);
+  border-radius:3px;
+  padding:13px 15px;
+  margin:13px 0 0;
+  font-size:14.5px;
+  color:var(--ink-soft);
+}
+.analogy strong{
+  display:block;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--trace);letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.flag{
+  margin:13px 0 0;padding:12px 15px;
+  background:#FBF0EE;border-left:3px solid var(--warn);border-radius:0 3px 3px 0;
+  font-size:14.5px;color:#6E241C;
+}
+.flag strong{color:var(--warn)}
+
+/* ---------- spec table ---------- */
+.spec{
+  width:100%;border-collapse:collapse;margin:22px 0;
+  font-size:14px;background:var(--surface);
+  border:1px solid var(--line);
+}
+.spec caption{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);
+  text-align:left;padding-bottom:9px;
+}
+.spec th{
+  text-align:left;font-family:var(--mono);font-size:11.5px;font-weight:600;
+  letter-spacing:.05em;color:#fff;background:var(--mask-deep);
+  padding:9px 12px;
+}
+.spec td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.spec td:first-child{font-weight:600;white-space:nowrap}
+.spec tr:nth-child(even) td{background:rgba(211,214,219,.2)}
+
+code{
+  font-family:var(--mono);font-size:.88em;
+  background:rgba(91,46,140,.09);color:var(--mask);
+  padding:1.5px 5px;border-radius:2px;
+}
+
+.closer{
+  margin-top:16px;padding:26px 22px;
+  background:var(--mask-deep);color:#fff;border-radius:3px;
+}
+.closer h3{margin:0 0 12px;font-size:18px}
+.closer p{margin:0 0 12px;font-size:15px;color:rgba(255,255,255,.85)}
+.closer p:last-child{margin-bottom:0}
+.closer code{background:rgba(184,134,43,.24);color:#F0D9A0}
+
+footer{
+  margin-top:52px;padding-top:22px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);
+  line-height:1.9;
+}
+@media (max-width:520px){
+  body{font-size:15.5px}
+  .term{padding:17px 16px 15px}
+  .spec{font-size:13px}
+  .spec th,.spec td{padding:8px 9px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--trace);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Doc 01 / 术语手册</p>
+  <h1>硬件术语入门</h1>
+  <p>写给第一次碰物联网、但会写代码的人。每个词都配一个日常生活里的对照物——先建立直觉，再去查规格书。</p>
+  <div class="meta">阅读约 15 分钟 · 无需任何硬件基础 · 配套文档 02 是动手部分</div>
+</header>
+
+<nav>
+  <a href="#a">A 大脑</a>
+  <a href="#b">B 感官</a>
+  <a href="#c">C 通信</a>
+  <a href="#d">D 电</a>
+  <a href="#e">E 造出来</a>
+  <a href="#f">F 工具</a>
+  <a href="index.html">🏠 返回主页</a>
+</nav>
+
+<!-- ===== A ===== -->
+<section id="a">
+  <div class="shead"><span class="desig">A</span><h2>大脑：让它会算</h2></div>
+  <p class="sdek">硬件和软件的交界处。这一组词解决"代码跑在哪儿"的问题。</p>
+
+  <div class="term">
+    <h3 class="tname">单片机 / MCU</h3>
+    <p class="ten">Microcontroller Unit</p>
+    <p>一整台电脑压缩进一颗指甲盖大的芯片：CPU、内存、硬盘、以及一堆用来接外设的引脚，全在里面。没有屏幕，没有操作系统，开机直接跑你写的那一个程序，永远只跑这一个。</p>
+    <div class="analogy"><strong>打个比方</strong>树莓派是一台电脑，你要给它装系统、开机、跑好几个程序。单片机是一台电饭煲——通上电就开始煮饭，不做别的，也不需要你登录。它便宜、启动快、能靠一颗纽扣电池活几个月，代价是干不了复杂的事。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">Flash 与 RAM</h3>
+    <p class="ten">Flash / SRAM</p>
+    <p>Flash 是硬盘，断电不丢，存你的程序和采集到的数据。RAM 是内存，断电就空，存运行时的变量。单片机上这两个都小得吓人——常见的是 1MB Flash 配 256KB RAM。</p>
+    <div class="analogy"><strong>打个比方</strong>你笔记本的内存是 16GB，这颗芯片是 256KB——大概是它的六万分之一。所以在单片机上写代码，你会重新捡起大学里学的那些"省内存"的技巧，比如用环形缓冲区而不是无限 append 一个数组。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">固件</h3>
+    <p class="ten">Firmware</p>
+    <p>跑在单片机里的那个程序。之所以不叫"软件"，是因为它和硬件绑得极紧，而且用户通常不会去更新它。</p>
+    <div class="analogy"><strong>打个比方</strong>手机 App 是软件，你随时删随时装。路由器里那套让它开机就能工作的东西是固件——大部分人一辈子不会去动它。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">烧录</h3>
+    <p class="ten">Flashing / Programming</p>
+    <p>把编译好的固件写进芯片的 Flash 里。相当于"部署"。可以通过 USB，也可以通过专门的调试器接芯片上的调试引脚。</p>
+    <div class="analogy"><strong>打个比方</strong>就是 <code>git push</code> 之后的那一步部署，只不过目标机器是一块躺在你桌上的板子，而且部署失败可能会把板子变成砖。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">SDK 与工具链</h3>
+    <p class="ten">SDK / Toolchain</p>
+    <p>芯片厂商提供的开发套件：编译器、驱动库、示例工程、调试工具。选芯片很大程度上就是在选这套东西的质量。</p>
+    <div class="analogy"><strong>打个比方</strong>跟你选 Python 还是 Rust 是同一类决策——语言本身的性能差异，往往没有"出问题时能不能搜到答案"重要。芯片也一样：参数差 20% 无所谓，文档烂会让你多花三个月。</div>
+  </div>
+</section>
+
+<!-- ===== B ===== -->
+<section id="b">
+  <div class="shead"><span class="desig">B</span><h2>感官：让它能感知</h2></div>
+  <p class="sdek">传感器把物理世界变成数字。这一组词决定了你的产品到底能测出什么。</p>
+
+  <div class="term">
+    <h3 class="tname">IMU / 六轴</h3>
+    <p class="ten">Inertial Measurement Unit</p>
+    <p>惯性测量单元。"六轴"= 三轴加速度计（测直线加速度，也能感知重力方向）+ 三轴陀螺仪（测旋转角速度）。"九轴"再加三轴磁力计（当指南针用）。</p>
+    <div class="analogy"><strong>打个比方</strong>你手机横过来屏幕自动旋转，靠的就是加速度计感知重力方向。微信运动数你走了多少步，也是它。</div>
+    <p style="margin-top:12px">在这个项目里，我们要靠它捕捉一个微小得多的东西：动物呼吸时胸腔起伏，通过颈部传导过来的那一点点振动。</p>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">采样率</h3>
+    <p class="ten">Sampling Rate / ODR · 单位 Hz</p>
+    <p>每秒钟测量多少次。25Hz 就是每秒记 25 个数据点。采样率必须至少是待测信号频率的两倍以上，否则波形会失真——这是采样定理。</p>
+    <div class="analogy"><strong>打个比方</strong>就是录像的帧率。拍人走路 25fps 够了；想看清蜂鸟扇翅膀，你得上高速摄影。采样率不够时，画面里的车轮会看着像在倒转——数据上也会出现一模一样的假象。</div>
+    <p style="margin-top:12px">猫的呼吸大概每分钟 20–30 次，也就是 <code>0.3–0.5Hz</code>，25Hz 采样绰绰有余。但心跳每分钟 140–220 次，而且心跳引起的振动波形很尖锐，就需要 200Hz 起步。</p>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">噪声密度</h3>
+    <p class="ten">Noise Density · 单位 µg/√Hz</p>
+    <p>传感器自身的本底噪声。这个参数决定了你能不能测到"很微弱"的信号——它和量程、采样率是完全不同的三件事，新手最容易混。</p>
+    <div class="analogy"><strong>打个比方</strong>手机在大白天拍照很清楚，晚上拍就一堆噪点。不是镜头不够大（量程），也不是快门不够快（采样率），是感光元件的本底噪声盖过了微弱的光。测心跳振动就是"在夜里拍照"。</div>
+    <div class="flag"><strong>这条会卡住你。</strong>普通消费级 IMU 的噪声可能刚好淹掉心跳信号。如果解不出来，先换一颗低噪声的加速度计再试一次，别急着下"这条路走不通"的结论。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">I²C 与 SPI</h3>
+    <p class="ten">Inter-Integrated Circuit / Serial Peripheral Interface</p>
+    <p>芯片之间说话的两种协议。I²C 只用两根线、可以挂很多设备、但慢；SPI 用四根线、快得多、但每多一个设备就要多一根片选线。高速采集用 SPI。</p>
+    <div class="analogy"><strong>打个比方</strong>I²C 像一个群聊，大家共用一条线，发言前先喊对方的名字（地址）。SPI 像给每个人单独拉了一条专线，快，但线多。</div>
+  </div>
+</section>
+
+<!-- ===== C ===== -->
+<section id="c">
+  <div class="shead"><span class="desig">C</span><h2>通信：让它说得出去</h2></div>
+  <p class="sdek">数据采下来了，怎么送到手机上。这一组词直接决定成本结构和商业模式。</p>
+
+  <div class="term">
+    <h3 class="tname">BLE / 低功耗蓝牙</h3>
+    <p class="ten">Bluetooth Low Energy</p>
+    <p>和你连蓝牙耳机用的"经典蓝牙"是两套不同的东西。BLE 传得慢、距离十来米，但功耗极低，一颗纽扣电池能撑一年。所有手环手表都用它。</p>
+    <div class="analogy"><strong>打个比方</strong>经典蓝牙像打电话——一直占着线路，音频不断流。BLE 像发短信——平时睡着，有事才醒过来发一条，发完继续睡。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">GPS / GNSS</h3>
+    <p class="ten">Global Navigation Satellite System</p>
+    <p>只负责接收卫星信号、算出自己在哪儿。注意它<strong>只收不发</strong>。</p>
+    <div class="flag"><strong>这是最重要的一个常识。</strong>"设备知道自己在哪"和"你知道设备在哪"是完全不同的两件事。GPS 只解决前者。要解决后者，还得再加一条把坐标传出去的通道——蓝牙、蜂窝网络、或者别的什么。宠物定位器之所以必须收订阅费，钱就花在这第二条通道上。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">蜂窝网络的几个档位</h3>
+    <p class="ten">Cellular: Cat.1 / LTE-M / NB-IoT</p>
+    <p>让设备自己上网，不依赖手机。按速率和功耗分档：</p>
+    <table class="spec">
+      <caption>物联网常见蜂窝制式</caption>
+      <thead><tr><th>制式</th><th>速率</th><th>典型用途</th></tr></thead>
+      <tbody>
+        <tr><td>Cat.1</td><td>~10 Mbps</td><td>共享单车、POS 机、国内主流</td></tr>
+        <tr><td>LTE-M</td><td>~1 Mbps</td><td>可穿戴、宠物定位器，欧美主流</td></tr>
+        <tr><td>NB-IoT</td><td>~0.1 Mbps</td><td>水表电表，一天报一次</td></tr>
+      </tbody>
+    </table>
+    <div class="flag"><strong>国内外不通用。</strong>欧美宠物追踪器普遍用 LTE-M，而国内运营商主推的是 NB-IoT 和 Cat.1，LTE-M 基本没铺开。这意味着同一套硬件没法两边卖，必须做两个版本。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">SIM 与 eSIM</h3>
+    <p class="ten">Subscriber Identity Module / embedded SIM</p>
+    <p>eSIM 是焊死在板子上的 SIM，靠远程下发配置文件来切换运营商，不用插拔卡。对小体积设备来说几乎是唯一选择。</p>
+    <div class="analogy"><strong>打个比方</strong>实体卡像插在门上的钥匙，eSIM 像门锁里的电子密码——换人开门不用换锁，改密码就行。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">LoRa</h3>
+    <p class="ten">Long Range</p>
+    <p>不用运营商网络的远距离低速通信，空旷地带能传几公里。代价是你得自己在覆盖范围内架设网关。</p>
+    <div class="analogy"><strong>打个比方</strong>蜂窝网络是租用国家电网，交月租但插上就有电。LoRa 是自己装太阳能板，不交钱，但只有你装了板子的地方有电。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">天线与射频</h3>
+    <p class="ten">Antenna / RF</p>
+    <p>无线信号最后要靠天线发出去。天线的性能受周围金属、电池位置、外壳材质、甚至手握姿势影响，是硬件里最玄学的部分。</p>
+    <div class="flag"><strong>新手绝对不要自己画天线。</strong>直接买"模组"——厂商把芯片、晶振、天线、屏蔽罩做成一小块，并且已经过了认证。自己画射频板，一次做对的概率极低，还要额外花好几万重新认证。</div>
+  </div>
+</section>
+
+<!-- ===== D ===== -->
+<section id="d">
+  <div class="shead"><span class="desig">D</span><h2>电：让它活得久</h2></div>
+  <p class="sdek">对可穿戴设备来说，功耗不是一个优化项，它是最硬的约束条件。</p>
+
+  <div class="term">
+    <h3 class="tname">电压、电流、容量</h3>
+    <p class="ten">V / mA / mAh</p>
+    <p>三个最基本的量，用水来理解最快。</p>
+    <table class="spec">
+      <caption>电学量的水系统对照</caption>
+      <thead><tr><th>概念</th><th>对应</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>电压 V</td><td>水压</td><td>推力有多大。锂电池标称 3.7V</td></tr>
+        <tr><td>电流 mA</td><td>水流量</td><td>每秒流过多少。耗电快慢看它</td></tr>
+        <tr><td>容量 mAh</td><td>水箱大小</td><td>100mAh ≈ 以 1mA 的速度能流 100 小时</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">功耗预算</h3>
+    <p class="ten">Power Budget</p>
+    <p>倒着算：电池容量 ÷ 目标续航 = 允许的平均电流。这个数字定下来之后，所有设计决策都要向它低头。</p>
+    <div class="analogy"><strong>打个比方</strong>就像你月薪固定，先把房租水电扣掉，剩下的才是能自由支配的。100mAh 电池要撑两周，平均电流只能是 <code>100 ÷ (14×24) ≈ 0.3mA</code>——而单片机全速跑起来就要 5mA 以上。所以它必须绝大部分时间在睡觉。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">休眠</h3>
+    <p class="ten">Sleep / Deep Sleep</p>
+    <p>让芯片关掉大部分模块进入极低功耗状态，靠一个定时器或者外部中断唤醒。低功耗设计的全部功夫，就是让设备尽可能久地睡着。</p>
+    <div class="flag"><strong>最常见的翻车方式。</strong>代码逻辑完全正确，功能测试全过，但电池两天就没了——因为你忘了关掉某个外设的时钟，或者某个引脚一直在漏电。这类问题看代码永远看不出来，必须用仪器测。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">锂电池</h3>
+    <p class="ten">Li-Po / Li-ion</p>
+    <p>常见的软包锂聚合物电池，标称 3.7V。必须选<strong>带保护板</strong>的型号，防止过充、过放、短路。</p>
+    <div class="flag"><strong>安全红线。</strong>锂电池不能挤压、不能穿刺、不能高温。软包电池被戳破会剧烈燃烧。装配时电池要固定好，不能和任何尖锐物、焊点直接接触。这条没有商量余地。</div>
+  </div>
+</section>
+
+<!-- ===== E ===== -->
+<section id="e">
+  <div class="shead"><span class="desig">E</span><h2>造出来：从桌面到量产</h2></div>
+  <p class="sdek">软件从原型到上线可能就是一次部署。硬件不是，中间有五个台阶，每一阶都要花钱和时间。</p>
+
+  <div class="term">
+    <h3 class="tname">开发板 / 评估板</h3>
+    <p class="ten">Dev Board / EVK / DK</p>
+    <p>厂商把芯片和它需要的外围电路做成一块方便插线的板子，引脚全都引出来，插上 USB 就能写代码。用来验证"这事儿在物理上到底成不成立"。</p>
+    <div class="analogy"><strong>打个比方</strong>相当于你在本地跑的 <code>localhost:3000</code>——飞线一堆、体积超十倍、丑得没法看，但能最快验证核心逻辑。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">模组 vs 裸芯片</h3>
+    <p class="ten">Module vs. Bare Die</p>
+    <p>模组 = 芯片 + 晶振 + 天线 + 屏蔽罩，做成一小块，而且<strong>预先过了 FCC / CE / SRRC 认证</strong>。贵几块钱，但省掉几万认证费和几个月时间。</p>
+    <div class="analogy"><strong>打个比方</strong>模组是预制菜，裸芯片是从买菜开始做。开餐厅到一定规模才值得自己配菜，一开始一律用预制菜。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">PCB / 打样 / 贴片</h3>
+    <p class="ten">Printed Circuit Board / SMT</p>
+    <p>PCB 就是那块绿色（或紫色、蓝色）的板子，上面的铜线代替了飞线。"打样"是小批量做几片，"贴片"是让机器把元件焊上去。</p>
+    <div class="analogy"><strong>打个比方</strong>国内打样五片 PCB 几十块钱、五天到货，这个成本和速度在全世界是碾压性的——欧美同行做同一件事要贵十倍、慢三倍。这是你做硬件最实在的一项优势。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">BOM</h3>
+    <p class="ten">Bill of Materials</p>
+    <p>物料清单：每个元件的型号、数量、单价。BOM 成本乘以 3~4 倍，大致就是零售价——中间是模具、认证、包装、物流、退货、渠道抽成和你的利润。</p>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">EVT / DVT / PVT / MP</h3>
+    <p class="ten">量产四阶段</p>
+    <p>和工厂打交道时的通用黑话，每一阶回答一个不同的问题。</p>
+    <table class="spec">
+      <caption>硬件量产的四个阶段</caption>
+      <thead><tr><th>阶段</th><th>数量</th><th>回答什么问题</th></tr></thead>
+      <tbody>
+        <tr><td>EVT</td><td>10–50</td><td>设计对不对？第一次做成真实形态</td></tr>
+        <tr><td>DVT</td><td>100–300</td><td>性能达不达标？跌落、防水、高低温</td></tr>
+        <tr><td>PVT</td><td>500–1000</td><td>工厂能不能稳定造出来？良率、治具</td></tr>
+        <tr><td>MP</td><td>正式量产</td><td>——</td></tr>
+      </tbody>
+    </table>
+    <div class="flag"><strong>现实的数字。</strong>从开发板走到量产，第一次做的团队普遍要 9–18 个月。开模 8–20 万，认证 5–15 万，再加首批库存，第一批货砸下去大几十万起步。这也是为什么要先花两百块把最核心的假设验证掉。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">认证</h3>
+    <p class="ten">FCC / CE / SRRC / PTCRB</p>
+    <p>任何带无线发射的产品要合法销售都得过认证：美国 FCC、欧盟 CE、中国 SRRC。如果用蜂窝网络，美国还要额外过 PTCRB 和各家运营商自己的准入。</p>
+    <div class="flag"><strong>这些都需要公司主体，个人办不了。</strong>但用预认证模组能省掉其中射频部分的大头。</div>
+  </div>
+</section>
+
+<!-- ===== F ===== -->
+<section id="f">
+  <div class="shead"><span class="desig">F</span><h2>工具：让你看得见</h2></div>
+  <p class="sdek">写软件你有断点和 print。硬件出问题时这两样常常都失灵，得靠仪器。</p>
+
+  <div class="term">
+    <h3 class="tname">万用表</h3>
+    <p class="ten">Multimeter · 几十元</p>
+    <p>测电压、电流、通断。最基本的工具，主要用来回答"这根线到底通没通""这个脚上到底有没有电"。</p>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">逻辑分析仪</h3>
+    <p class="ten">Logic Analyzer · 几十元起</p>
+    <p>把 I²C、SPI 这些数字信号的波形抓出来看，并且能自动解析成人能读的数据。芯片之间"沟通不畅"时，靠它才能知道到底谁没说话。</p>
+    <div class="analogy"><strong>打个比方</strong>就是硬件版的 Chrome DevTools 里的 Network 面板——你能看到每一个请求发出去了没有、对方回了什么。</div>
+  </div>
+
+  <div class="term">
+    <h3 class="tname">功耗分析仪</h3>
+    <p class="ten">Power Profiler · 千元级</p>
+    <p>测微安级电流随时间的变化曲线。做低功耗设备的必备品，因为"哪一行代码让电流从 3µA 跳到 5mA"这个问题，只有它能回答。</p>
+    <div class="analogy"><strong>打个比方</strong>相当于性能分析里的火焰图。没有它你只能靠猜，而功耗问题猜十次错九次。</div>
+  </div>
+
+  <div class="closer">
+    <h3>记住三件事就够了</h3>
+    <p><strong>一，</strong>选型从"要测什么"倒推，不是从"哪块板子看着酷"开始。传感器定了，接口、算力、功耗、芯片才依次定下来。</p>
+    <p><strong>二，</strong>选芯片九成是在选生态。文档质量和社区规模，比参数表上多 20MHz 重要得多。</p>
+    <p><strong>三，</strong>硬件的迭代周期以周计。所以能用固件解决的问题，绝不改硬件；能在开发板上验证的假设，绝不等到打板。</p>
+  </div>
+</section>
+
+<footer>
+  Doc 01 · 硬件术语入门<br>
+  配套文档：Doc 02《500 元做一个能验证的原型》<br>
+  文中价格与规格为参考量级，采购前请以供应商实时页面为准。
+</footer>
+
+</div>
+</body>
+</html>

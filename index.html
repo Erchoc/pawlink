@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>500 元做一个能验证的原型 · 猫呼吸监测</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEDEF;--surface:#F7F8F9;--ink:#16181C;--ink-soft:#4A505A;--ink-faint:#858C97;
+  --mask:#5B2E8C;--mask-deep:#3D1D61;--pad:#B8862B;--trace:#1F7A8C;--warn:#A8342A;--ok:#2E7D5B;
+  --line:#D3D6DB;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--cjk);
+  font-size:16px;line-height:1.85;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 100px}
+
+.hero{margin:0 -20px 44px;padding:56px 20px 40px;
+  background:linear-gradient(180deg,var(--mask) 0%,var(--mask-deep) 100%);
+  color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(90deg,rgba(184,134,43,.16) 1px,transparent 1px),
+    linear-gradient(180deg,rgba(184,134,43,.16) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 82% 8%,#000 0%,transparent 62%);
+  -webkit-mask-image:radial-gradient(circle at 82% 8%,#000 0%,transparent 62%);pointer-events:none}
+.hero > *{position:relative;z-index:1}
+.eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--pad);margin:0 0 18px}
+h1{font-size:clamp(27px,7.2vw,41px);line-height:1.28;font-weight:700;margin:0 0 20px;letter-spacing:-.01em}
+.hero p{margin:0;color:rgba(255,255,255,.82);font-size:15.5px;max-width:46ch}
+.hero .meta{margin-top:26px;padding-top:18px;border-top:1px solid rgba(184,134,43,.35);
+  font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.04em}
+
+nav{position:sticky;top:0;z-index:20;margin:0 -20px 40px;padding:11px 20px;
+  background:rgba(236,237,239,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{display:inline-block;margin-right:7px;padding:5px 11px;font-family:var(--mono);
+  font-size:12px;font-weight:500;color:var(--ink-soft);text-decoration:none;
+  border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+nav a:hover,nav a:focus-visible{color:#fff;background:var(--mask);border-color:var(--mask)}
+nav a.doc-nav{color:var(--mask);border-color:var(--mask);font-weight:600}
+nav a.doc-nav:hover,nav a.doc-nav:focus-visible{color:#fff}
+.doc-link{display:inline-block;margin-top:18px;padding:12px 18px;
+  background:var(--pad);color:#16181C;text-decoration:none;font-weight:700;font-size:14.5px;
+  border-radius:2px;border:1px solid rgba(255,255,255,.25);letter-spacing:.02em;
+  transition:transform .15s ease,background .15s ease}
+.doc-link:hover,.doc-link:focus-visible{background:#D8A339;transform:translateY(-1px)}
+
+section{margin-bottom:56px;scroll-margin-top:66px}
+.shead{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.desig{font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;background:var(--mask);
+  padding:3px 8px;border-radius:2px;letter-spacing:.06em;flex-shrink:0}
+h2{font-size:22px;font-weight:700;margin:0;letter-spacing:-.005em}
+.sdek{color:var(--ink-soft);font-size:14.5px;margin:0 0 26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:28px 0 10px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.3em}
+li{margin-bottom:7px}
+code{font-family:var(--mono);font-size:.88em;background:rgba(91,46,140,.09);
+  color:var(--mask);padding:1.5px 5px;border-radius:2px}
+pre{background:var(--mask-deep);color:#E8E2F0;padding:16px;border-radius:3px;
+  overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;margin:0 0 16px}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pad);
+  border-radius:3px;padding:20px 20px 16px;margin-bottom:16px}
+.card h3{margin-top:0}
+
+.flag{margin:14px 0;padding:13px 16px;background:#FBF0EE;border-left:3px solid var(--warn);
+  border-radius:0 3px 3px 0;font-size:14.5px;color:#6E241C}
+.flag strong{color:var(--warn)}
+.note{margin:14px 0;padding:13px 16px;background:#fff;border:1px dashed var(--trace);
+  border-radius:3px;font-size:14.5px;color:var(--ink-soft)}
+.note strong{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--trace);
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+
+/* ---- budget meter : signature ---- */
+.budget{background:var(--mask-deep);border-radius:3px;padding:22px 20px;margin:0 0 24px;color:#fff}
+.budget .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--pad);margin:0 0 14px}
+.bar{height:26px;background:rgba(255,255,255,.1);border-radius:2px;display:flex;overflow:hidden;margin-bottom:12px}
+.bar span{display:block;height:100%}
+.b1{background:var(--pad);width:34%}
+.b2{background:var(--trace);width:42%}
+.b3{background:rgba(255,255,255,.22);width:5%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.75)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:5px;vertical-align:baseline}
+.total{margin-top:16px;padding-top:14px;border-top:1px solid rgba(184,134,43,.35);
+  font-family:var(--mono);font-size:13px;color:#fff;display:flex;justify-content:space-between}
+.total b{color:var(--pad);font-size:19px;font-weight:600}
+
+table{width:100%;border-collapse:collapse;margin:0 0 22px;font-size:14px;
+  background:var(--surface);border:1px solid var(--line)}
+caption{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint);text-align:left;padding-bottom:9px}
+th{text-align:left;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.05em;
+  color:#fff;background:var(--mask-deep);padding:9px 12px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:rgba(211,214,219,.2)}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;background:rgba(184,134,43,.14)!important;border-top:2px solid var(--pad)}
+
+.step{display:flex;gap:16px;margin-bottom:26px;align-items:flex-start}
+.snum{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;background:var(--mask);
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:3px}
+.sbody{flex:1;min-width:0}
+.sbody h3{margin:0 0 8px;font-size:16.5px}
+.sbody p:last-child,.sbody ul:last-child{margin-bottom:0}
+
+.gate{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--ok);
+  border-radius:3px;padding:18px 20px;margin-bottom:14px}
+.gate .q{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ok);font-weight:600;margin:0 0 6px}
+.gate h3{margin:0 0 8px;font-size:16px}
+.gate p{margin:0;font-size:14.5px}
+.gate .crit{margin-top:10px;padding:9px 13px;background:#fff;border:1px solid var(--line);
+  border-radius:2px;font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+
+.closer{margin-top:16px;padding:26px 22px;background:var(--mask-deep);color:#fff;border-radius:3px}
+.closer h3{margin:0 0 12px;font-size:18px;color:#fff}
+.closer p{margin:0 0 12px;font-size:15px;color:rgba(255,255,255,.85)}
+.closer p:last-child{margin-bottom:0}
+.closer code{background:rgba(184,134,43,.24);color:#F0D9A0}
+
+footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);line-height:1.9}
+@media (max-width:520px){
+  body{font-size:15.5px}
+  .card,.gate{padding:17px 16px 14px}
+  table{font-size:13px}th,td{padding:8px 9px}
+  .step{gap:12px}
+  pre{font-size:11.5px;padding:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--trace);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Doc 02 / 动手指南</p>
+  <h1>500 元做一个<br>能验证的原型</h1>
+  <p>三周时间，先在自己身上跑通算法，再上猫。一块指甲盖大的开发板。目标不是做出产品，而是尽快搞清楚这条路到底走不走得通。</p>
+  <div class="meta">预算 ¥455 · 周期 21 天 · 需要会写一点 Python 和 C</div>
+  <a class="doc-link" href="hardware-basics.html">📖 Doc 01 · 先读《硬件术语入门》→ 写给第一次碰物联网的人</a>
+</header>
+
+<nav>
+  <a href="#bg">背景</a>
+  <a href="#req">要回答什么</a>
+  <a href="#bom">买什么</a>
+  <a href="#steps">怎么做</a>
+  <a href="#gate">怎么判定</a>
+  <a href="#safe">安全</a>
+  <a class="doc-nav" href="hardware-basics.html">📖 硬件术语入门</a>
+</nav>
+
+<!-- ===== 背景 ===== -->
+<section id="bg">
+  <div class="shead"><span class="desig">01</span><h2>背景</h2></div>
+  <p class="sdek">为什么要做这件事，以及为什么是"猫的呼吸"这个看起来很小的切口。</p>
+
+  <p>市面上的宠物智能项圈基本都在卖同一件事：GPS 定位。健康监测是附赠功能，做得都很浅——大多只是把加速度计数据换算成"活动量"和"睡眠时长"，再包装成一个"健康分"。</p>
+
+  <p>真正有临床价值的方向是<strong>静息呼吸率</strong>。这不是我们发明的指标，而是兽医已经在用的：给患心脏病的宠物，医生会直接叮嘱主人在它睡觉时数每分钟呼吸次数，持续偏高是心衰失代偿的预警信号，需要立刻就诊。猫最常见的心脏病是肥厚型心肌病（HCM），同样靠这个指标做家庭监测。</p>
+
+  <p>问题是，现在主人只能<strong>用眼睛盯着数</strong>。这件事又枯燥又不可能坚持，还只能在主人醒着的时候做。如果一个戴在脖子上的小东西能自动、连续地测出来，这个价值是真实的。</p>
+
+  <h3>技术上凭什么可行</h3>
+  <p>直觉上你会想到用光学传感器测——就像智能手表测心率那样。但动物身上有毛，皮肤松弛，光学方案基本不成立，除非剃毛。</p>
+  <p>可行的路子叫 <strong>BCG（心冲击图）</strong>：不用光，用高精度加速度计捕捉呼吸和心跳引起的<em>身体微振动</em>。已经有公司用这个原理做出了商业产品，并在几十只狗上做过与心电图的对照验证，静息状态下呼吸率误差可以做到 2% 以内。</p>
+  <div class="note"><strong>关键前提</strong>BCG 只在动物<strong>安静或睡着</strong>时有效。一旦走动跑跳，运动信号会比生理信号大好几个数量级，全是噪声。好在我们要测的本来就是"睡眠呼吸率"，场景天然吻合。</div>
+
+  <h3>为什么先拿猫试</h3>
+  <p>猫比狗难得多：四五公斤的体重意味着振动信号幅度小一个量级，睡姿多变，颈部活动频繁。</p>
+  <p>但这正是它的价值——<strong>猫身上跑通了，狗身上一定能跑通。</strong>反过来则不成立。唯一要提防的是别因为猫太难而误判"技术不可行"，所以后面会给出明确的判定标准。</p>
+</section>
+
+<!-- ===== 需求 ===== -->
+<section id="req">
+  <div class="shead"><span class="desig">02</span><h2>要回答什么，不回答什么</h2></div>
+  <p class="sdek">这一节最重要。目标定错了，后面两周全白做。</p>
+
+  <div class="flag"><strong>先明确：两周测不出疾病。</strong>疾病检测需要病例样本、兽医测量的对照真值、以及跨个体的数据量——这三样你都没有。你家的猫是健康的，两周内它大概率什么病都不会得。同理，"情绪识别"也做不了，因为你没有任何办法验证"它此刻是焦虑的"。谁要是两周后跟你说他测出了猫的情绪，那是编的。</div>
+
+  <h3>真正要回答的四个问题</h3>
+  <p>每一个都是 go / no-go 级别的——任何一个答案是否定的，这个产品方向就该重新考虑。</p>
+
+  <div class="card">
+    <h3>Q1 · 信号提不提得出来</h3>
+    <p>能不能从原始加速度数据里，稳定地解出这只猫的呼吸波形？这是整个产品的技术生死线。解不出来，后面全是空中楼阁。</p>
+  </div>
+  <div class="card">
+    <h3>Q2 · 基线稳不稳</h3>
+    <p>同一只猫连续 14 个晚上的静息呼吸率，波动有多大？这一条比 Q1 更容易被忽略，也更致命——如果基线的标准差有 ±8 次/分，那"异常告警"根本无法成立，阈值会被噪声完全淹没。</p>
+  </div>
+  <div class="card">
+    <h3>Q3 · 猫愿不愿意戴</h3>
+    <p>相当比例的猫会在 48 小时内想尽办法把项圈弄掉，或者戴上就趴着一动不动。这一条能单独杀死整个面向猫的产品。</p>
+  </div>
+  <div class="card">
+    <h3>Q4 · 心率能不能一起解出来</h3>
+    <p>心跳引起的振动比呼吸微弱得多、频率也快得多，是这次实验里最难的一项。<strong>先在人身上验证</strong>——人的静息心率 60–100 次/分，信号强、而且能用几十块钱的心电模块拿到金标准对照。人身上跑通了，再去啃猫的 140–220 次/分。</p>
+  </div>
+  <div class="card">
+    <h3>Q5 · 采样率和功耗怎么换</h3>
+    <p>你会发现拿到清晰波形所需要的采样率，和你想要的续航是直接打架的。这一步先摸清楚交换比，不用急着优化。</p>
+  </div>
+</section>
+
+<!-- ===== BOM ===== -->
+<section id="bom">
+  <div class="shead"><span class="desig">03</span><h2>买什么</h2></div>
+  <p class="sdek">核心器材不到 200 元。剩下的是工具，如果实验室或宿舍里已经有，可以直接省掉。</p>
+
+  <div class="budget">
+    <p class="lbl">预算分配 · 上限 ¥500</p>
+    <div class="bar"><span class="b1" style="width:34%"></span><span class="b2" style="width:42%"></span><span class="b3" style="width:15%"></span></div>
+    <div class="legend">
+      <span><i style="background:#B8862B"></i>核心器材 ¥170</span>
+      <span><i style="background:#1F7A8C"></i>工具 ¥210</span>
+      <span><i style="background:rgba(255,255,255,.22)"></i>心电对照 ¥75</span>
+    </div>
+    <div class="total"><span>合计 · 上限 ¥500</span><b>¥455</b></div>
+  </div>
+
+  <table>
+    <caption>物料清单 BOM</caption>
+    <thead><tr><th>物品</th><th>用途</th><th class="num">参考价</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Seeed XIAO nRF52840 Sense</strong></td><td>主控开发板。板载六轴 IMU + 麦克风 + 锂电充电电路，21×17.5mm</td><td class="num">98</td></tr>
+      <tr><td>3.7V 100mAh 锂电池</td><td>供电。<strong>必须选带保护板的型号</strong></td><td class="num">12</td></tr>
+      <tr><td>猫用防勒安全扣项圈</td><td>载体。必须是 breakaway 安全扣款</td><td class="num">20</td></tr>
+      <tr><td>3D 打印外壳</td><td>网上找打印服务，把板子和电池固定住</td><td class="num">30</td></tr>
+      <tr><td>Type-C 数据线</td><td>烧录和供电</td><td class="num">10</td></tr>
+      <tr><td>焊接套装</td><td>烙铁 + 焊锡 + 吸锡带。焊电池引线用</td><td class="num">90</td></tr>
+      <tr><td>万用表</td><td>测电压通断，排查"到底通没通电"</td><td class="num">40</td></tr>
+      <tr><td>排针 + 杜邦线</td><td>调试期临时接线</td><td class="num">15</td></tr>
+      <tr><td>手机支架</td><td>固定拍摄，采集对照真值用</td><td class="num">25</td></tr>
+      <tr><td>厨房电子秤（0.1g）</td><td>称成品重量，必须压在 15g 以内</td><td class="num">25</td></tr>
+      <tr><td><strong>AD8232 单导联心电模块</strong></td><td>心率的金标准对照。<strong>只用在人身上</strong></td><td class="num">30</td></tr>
+      <tr><td>一次性心电电极片</td><td>配合上面那块模块，买一包 50 片装</td><td class="num">20</td></tr>
+      <tr><td>逻辑分析仪 <em>（可选）</em></td><td>IMU 读不出数据时用来看 I²C 波形</td><td class="num">40</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">合计</td><td class="num">¥455</td></tr></tfoot>
+  </table>
+
+  <div class="note"><strong>为什么是这块板</strong>它是少数几个"板载 IMU + 板载麦克风 + 板载锂电充电 + 小到能绑猫脖子上"四件事同时满足的开发板。用别的板子也行，但你要自己外挂传感器和充电模块，体积和重量会立刻超标。</div>
+
+  <div class="flag"><strong>超预算但值得知道的一件东西。</strong>Nordic 的 PPK2 功耗分析仪（约 1000 元）是测微安级电流的神器。这次可以不买——Q4 用估算法先粗略回答即可。但如果这个项目继续往下走，它是必买品。</div>
+</section>
+
+<!-- ===== 步骤 ===== -->
+<section id="steps">
+  <div class="shead"><span class="desig">04</span><h2>怎么做</h2></div>
+  <p class="sdek">九步，三周，分两个阶段。<strong>阶段 A 在自己身上把算法链路跑通，阶段 B 才上猫。</strong>顺序不能反——人的信号比猫强一个量级，而且能拿到心电图做金标准。在人身上都解不出来的东西，猫身上一定解不出来，但你会误以为是猫的问题。</p>
+
+  <div class="step"><div class="snum">1</div><div class="sbody">
+    <h3>搭环境，点亮一颗灯　<em>第 1–2 天</em></h3>
+    <p>装 Arduino IDE，在开发板管理器里添加 Seeed nRF52 的板级支持包，选中 XIAO nRF52840 Sense，跑通闪灯示例。</p>
+    <p>这一步唯一的目的是确认"我写的代码真的跑在那块板子上了"。别跳过，也别在这里卡太久——多数问题是驱动没装或者线是纯充电线不能传数据。</p>
+  </div></div>
+
+  <div class="step"><div class="snum">2</div><div class="sbody">
+    <h3>读出 IMU 原始数据　<em>第 3–4 天</em></h3>
+    <p>用板载 IMU 的库，把六轴数据通过串口打印出来。把板子拿在手里慢慢翻转，看数值是否合理变化。</p>
+    <p>然后把采样率设到 <code>200Hz</code>。别用手环常见的 25Hz 档位——先用高采样率把原始数据全存下来，之后在电脑上离线降采样试，比在设备上反复试错快十倍。</p>
+    <div class="note"><strong>为什么 200Hz</strong>呼吸只有 0.3–0.5Hz，25Hz 完全够。但如果后面还想试试能不能捞到心跳（猫心率 140–220 次/分，波形尖锐），200Hz 是起步线。数据先存着，不用白不用。</div>
+  </div></div>
+
+  <div class="step"><div class="snum">3</div><div class="sbody">
+    <h3>把数据存下来</h3>
+    <p>两条路，先做简单的那条：</p>
+    <ul>
+      <li><strong>存板载 Flash</strong>——板子上有 2MB 存储，够存几个小时的原始数据，之后接 USB 导出。推荐先用这个。</li>
+      <li><strong>BLE 实时传手机</strong>——更接近真实产品形态，但要写 App 端，先别碰。</li>
+    </ul>
+    <p>数据格式越笨越好：<code>时间戳,ax,ay,az,gx,gy,gz</code> 的 CSV，方便直接丢进 Python。</p>
+  </div></div>
+
+  <div class="step"><div class="snum">4</div><div class="sbody">
+    <h3>阶段 A：在自己身上跑通全链路　<em>第 5–9 天</em></h3>
+    <p>把板子用医用胶带贴在自己胸骨上（不是手腕，胸骨的振动信号最强），同时把 AD8232 心电模块的三片电极贴好，两路数据同步采集。</p>
+    <p>为什么这一步不能省：</p>
+    <ul>
+      <li><strong>你能拿到真正的金标准。</strong>心电图上的 R 波尖峰就是心跳的准确时刻，误差在毫秒级。猫身上你拿不到这个。</li>
+      <li><strong>你能主动制造对照。</strong>躺着测一组、原地深蹲三十下再测一组，心率从 70 变到 130，看你的算法跟不跟得上。猫不会配合你做这个。</li>
+      <li><strong>呼吸也能自己数。</strong>憋气十秒，看波形是不是真的平了——这是验证"你提取的确实是呼吸信号，而不是某种周期性噪声"的最快办法。</li>
+    </ul>
+    <div class="note"><strong>阶段 A 的通过条件</strong>心率误差 &lt; ±5 次/分，呼吸率误差 &lt; ±2 次/分。达不到就别往下走，回去调滤波和峰值检测。这一步卡住是好事，说明你在便宜的地方发现了问题。</div>
+  </div></div>
+
+  <div class="step"><div class="snum">5</div><div class="sbody">
+    <h3>阶段 B：做壳、装配、称重　<em>第 10–12 天</em></h3>
+    <p>把板子和电池装进 3D 打印的壳里，固定到项圈上。装配完第一件事是<strong>上秤</strong>。</p>
+    <div class="flag"><strong>15 克是硬线。</strong>超过就别往猫身上放了，回去减重。电池换小一号、壳壁减薄、去掉不必要的接插件都可以。这不只是伦理问题——太重会改变猫的姿态和活动模式，你采到的数据也就没有意义了。</div>
+    <p>然后让猫先适应两三天，别急着采数据。这两三天本身就在回答 Q3。</p>
+  </div></div>
+
+  <div class="step"><div class="snum">6</div><div class="sbody">
+    <h3>正式采集：数据和视频同时录　<em>第 13–17 天</em></h3>
+    <p>这是最关键的一步，也是最容易被跳过的一步。</p>
+    <p>猫睡觉时，一边让设备记录 IMU 数据，一边<strong>用手机架在旁边录视频</strong>。两边的时间必须能对上——最简单的办法是开始时在镜头前拍一下板子，制造一个明显的加速度尖峰做同步点。</p>
+    <p>目标：拿到至少 <strong>7 个夜晚</strong>、每晚至少 2 小时的有效数据。</p>
+  </div></div>
+
+  <div class="step"><div class="snum">7</div><div class="sbody">
+    <h3>人工标注，做出对照真值</h3>
+    <p>回放视频，逐段数猫的胸廓起伏次数，换算成每分钟呼吸数。每段取 60 秒，每晚标个 10–20 段。</p>
+    <p>这正是兽医让主人做的事，精度完全够用，是这次实验的<strong>金标准</strong>。</p>
+    <div class="note"><strong>猫的心率怎么办</strong>阶段 A 已经在人身上验证过算法了，所以这里可以带着跑，但把它当<strong>探索项</strong>而不是交付项。猫心率 140–220 次/分，比人快一倍以上、振动幅度还更小，大概率精度不达标。要拿到猫的心电对照，得去宠物医院做，可以等阶段 B 出了初步结果再联系。</div>
+  </div></div>
+
+  <div class="step"><div class="snum">8</div><div class="sbody">
+    <h3>离线分析</h3>
+    <p>Python 读 CSV，用 <code>scipy</code> 处理。大致思路：</p>
+<pre><code># 1. 三轴合成模长，规避猫睡姿变化带来的轴向问题
+mag = np.sqrt(ax**2 + ay**2 + az**2)
+
+# 2. 带通滤波，留下呼吸频段
+#    猫静息呼吸 20-30 次/分 = 0.33-0.5 Hz
+#    放宽到 0.15-1.0 Hz 以覆盖异常情况
+b, a = signal.butter(3, [0.15, 1.0], btype='band', fs=200)
+resp = signal.filtfilt(b, a, mag)
+
+# 3. 峰值检测，或对每 60 秒窗口做 FFT 取主频
+peaks, _ = signal.find_peaks(resp, distance=200*1.2)
+rate = len(peaks)  # 每分钟呼吸次数</code></pre>
+    <p>先画出滤波后的波形肉眼看一眼。<strong>如果人眼都看不出周期性起伏，任何算法都救不回来</strong>——这时候要怀疑的是传感器噪声太大，而不是算法不够聪明。</p>
+  </div></div>
+
+  <div class="step"><div class="snum">9</div><div class="sbody">
+    <h3>对比、出结论　<em>第 18–21 天</em></h3>
+    <p>把算法结果和人工标注画成散点图，算误差分布。然后对照下一节的四条标准，逐条判定。</p>
+    <p>写一份诚实的结论——<strong>包括失败的部分</strong>。"70% 的片段能测准，剩下 30% 全是猫侧躺时失效"这种结论，比"基本可行"有价值一百倍。</p>
+  </div></div>
+</section>
+
+<!-- ===== 判定 ===== -->
+<section id="gate">
+  <div class="shead"><span class="desig">05</span><h2>怎么判定</h2></div>
+  <p class="sdek">提前把标准写死，避免两周后拿着一堆图自我说服。</p>
+
+  <div class="gate">
+    <p class="q">Q1 · 信号可提取性</p>
+    <h3>能从噪声里解出呼吸波形吗</h3>
+    <p>在猫安静或睡着的时段里，滤波后的波形要能看出明确的周期性起伏。</p>
+    <div class="crit">通过线：≥ 70% 的静息片段可解出稳定波形</div>
+  </div>
+
+  <div class="gate">
+    <p class="q">Q2 · 精度与基线</p>
+    <h3>算得准，而且稳</h3>
+    <p>算法结果和视频人工标注的误差要够小；同时，连续多晚的夜间呼吸率不能忽高忽低。</p>
+    <div class="crit">通过线：≥ 80% 的片段误差 &lt; ±3 次/分<br>且连续 7 晚的夜间均值标准差 &lt; 3 次/分</div>
+  </div>
+
+  <div class="gate">
+    <p class="q">Q3 · 佩戴依从性</p>
+    <h3>猫肯戴，而且行为不变</h3>
+    <p>不抓挠、不甩头、不试图弄掉，日常活动量与不戴时无明显差异。</p>
+    <div class="crit">通过线：连续佩戴 ≥ 5 天无明显抗拒</div>
+  </div>
+
+  <div class="gate">
+    <p class="q">Q4 · 功耗</p>
+    <h3>电用得起</h3>
+    <p>这次不用测得很精确，用"电池容量 ÷ 实际续航小时数"粗略反推平均电流即可。</p>
+    <div class="crit">参考线：平均电流 &lt; 2mA（本阶段不作为否决项）</div>
+  </div>
+
+  <div class="flag"><strong>Q1 或 Q2 不过，就该停下来重新想。</strong>不要靠加更多传感器、更复杂的模型去硬凑——如果连一只健康猫在安静环境里都测不准，真实家庭环境只会更糟。这时候正确的动作是换一颗低噪声加速度计再验一次，如果还是不行，那这个结论本身就是这两周最大的收获。</div>
+</section>
+
+<!-- ===== 安全 ===== -->
+<section id="safe">
+  <div class="shead"><span class="desig">06</span><h2>安全</h2></div>
+  <p class="sdek">这一节没有商量余地。实验对象是一条命。</p>
+
+  <div class="card">
+    <h3>项圈必须带防勒安全扣</h3>
+    <p>猫爬高钻缝时项圈被勾住、进而窒息，是真实发生过的事故。必须用受力后会自动脱开的 breakaway 扣，不能用狗用的固定扣。</p>
+  </div>
+
+  <div class="card">
+    <h3>重量控制在 15 克以内</h3>
+    <p>通行建议是不超过体重的 1–2%。四公斤的猫理论上限是 40–80 克，但为了不影响它的自然行为，我们把目标压到 15 克。</p>
+  </div>
+
+  <div class="card">
+    <h3>锂电池的三条禁忌</h3>
+    <p>不挤压、不穿刺、不高温。软包电池被戳破会剧烈燃烧。装配时电池必须固定牢，不能和焊点、螺丝、任何尖锐物直接接触，外壳要留出一点缓冲空间。</p>
+  </div>
+
+  <div class="card">
+    <h3>随时可以中止</h3>
+    <p>颈部皮肤出现红肿、脱毛、破损，或者猫出现持续的行为异常（躲藏、食欲下降、过度理毛），立刻取下，不要为了凑满两周数据硬撑。</p>
+  </div>
+
+  <div class="closer">
+    <h3>最后一句</h3>
+    <p>这两周的产出不是一个产品，是<strong>一个可信的答案</strong>。四条判定标准里哪怕只跑通两条，你拿到的信息量也远大于再读十篇竞品分析。</p>
+    <p>而且这个成本结构值得反复品味：验证一个硬件产品最核心的技术假设，花了 <code>¥455</code> 和三周。而跳过这一步直接开模、认证、备货，是几十万起步。</p>
+    <p>先花时间证伪，再花钱。</p>
+  </div>
+</section>
+
+<footer>
+  Doc 02 · 500 元验证原型<br>
+  配套文档：Doc 01《硬件术语入门》——不认识的名词先去那份查<br>
+  价格为参考量级，采购前请以供应商实时页面为准。涉及动物的实验请遵守当地相关规定。
+</footer>
+
+</div>
+</body>
+</html>
